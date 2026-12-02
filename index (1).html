@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checklist & Metas Notion</title>
+  <style>
+    :root {
+      --bg-card: #191919;
+      --bg-item: #222222;
+      --bg-input: #2a2a2a;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border: #333333;
+      
+      --yellow: #facc15;
+      --green: #4ade80;
+      --pink: #f472b6;
+      --purple: #c084fc;
+      --blue: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: transparent;
+      color: var(--text-main);
+      padding: 8px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .widget-container {
+      width: 100%;
+      max-width: 480px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+
+    .title-input {
+      min-width: 0;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 1.15rem;
+      font-weight: 700;
+      width: 100%;
+      outline: none;
+    }
+
+    .goal-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--bg-item);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .goal-badge span.count {
+      color: var(--yellow);
+    }
+
+    .goal-badge input {
+      width: 34px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--green);
+      font-weight: 700;
+      text-align: center;
+      font-size: 0.85rem;
+      outline: none;
+      padding: 1px 2px;
+    }
+
+    /* Barra de Progresso */
+    .progress-section {
+      margin-bottom: 16px;
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background-color: var(--bg-input);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--pink), var(--purple), var(--blue), var(--green));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Formulário de Nova Tarefa */
+    .add-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+      background-color: var(--bg-item);
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .task-input {
+      min-width: 0;
+      flex: 1;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: var(--text-main);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .task-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .add-btn {
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      color: #111;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      padding: 0 14px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: opacity 0.2s;
+    }
+
+    .add-btn:active {
+      opacity: 0.8;
+    }
+
+    .color-picker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .color-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.15s;
+    }
+
+    .color-dot.selected {
+      border-color: #ffffff;
+      transform: scale(1.15);
+    }
+
+    /* Lista de Tarefas */
+    .task-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: var(--bg-item);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border-left: 4px solid var(--blue);
+      gap: 10px;
+      transition: opacity 0.2s;
+    }
+
+    .task-item.done {
+      opacity: 0.55;
+    }
+
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .checkbox {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 2px solid var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: #111;
+    }
+
+    .task-item.done .checkbox {
+      background-color: var(--green);
+      border-color: var(--green);
+    }
+
+    .task-text {
+      font-size: 0.9rem;
+      word-break: break-word;
+    }
+
+    .task-item.done .task-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .delete-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .delete-btn:hover {
+      color: var(--pink);
+    }
+
+    .footer-actions {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .clear-btn {
+      background: transparent;
+      border: none;
+      color: var(--blue);
+      cursor: pointer;
+      font-size: 0.75rem;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="widget-container">
+    <div class="header">
+      <input type="text" id="widgetTitle" class="title-input" value="Minhas Metas & Tarefas" />
+      <div class="goal-badge" title="Concluídas / Meta desejada">
+        🎯 <span class="count" id="completedCount">0</span> /
+        <input type="number" id="goalTarget" min="1" max="999" value="5" />
+      </div>
+    </div>
+
+    <div class="progress-section">
+      <div class="progress-info">
+        <span id="progressLabel">Progresso da meta</span>
+        <span id="progressPercent">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <div class="add-box">
+      <div class="input-row">
+        <input type="text" id="taskInput" class="task-input" placeholder="Nova tarefa..." />
+        <button id="addBtn" class="add-btn">+</button>
+      </div>
+      <div class="color-picker" id="colorPicker">
+        <span>Cor:</span>
+        <div class="color-dot selected" data-color="#facc15" style="background:#facc15" title="Amarelo"></div>
+        <div class="color-dot" data-color="#4ade80" style="background:#4ade80" title="Verde"></div>
+        <div class="color-dot" data-color="#f472b6" style="background:#f472b6" title="Rosa"></div>
+        <div class="color-dot" data-color="#c084fc" style="background:#c084fc" title="Roxo"></div>
+        <div class="color-dot" data-color="#38bdf8" style="background:#38bdf8" title="Azul"></div>
+      </div>
+    </div>
+
+    <ul class="task-list" id="taskList"></ul>
+    <p id="storageWarning" hidden style="font-size:0.75rem;color:var(--yellow);margin-top:8px">O navegador não permite salvar os dados neste contexto.</p>
+
+    <div class="footer-actions">
+      <span id="totalInfo">0 tarefas no total</span>
+      <button class="clear-btn" id="clearDoneBtn">Limpar concluídas</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'notion_colorful_checklist_v1';
+
+    let savedState;
+    try { savedState = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (e) {}
+    let state = savedState && Array.isArray(savedState.tasks) ? savedState : {
+      title: 'Minhas Metas & Tarefas',
+      goal: 5,
+      selectedColor: '#facc15',
+      tasks: [
+        { id: 1, text: 'Revisar planejamento semanal', done: true, color: '#4ade80' },
+        { id: 2, text: 'Concluir projeto principal', done: false, color: '#c084fc' }
+      ]
+    };
+
+    const titleInput = document.getElementById('widgetTitle');
+    const goalInput = document.getElementById('goalTarget');
+    const completedCountEl = document.getElementById('completedCount');
+    const progressPercentEl = document.getElementById('progressPercent');
+    const progressFillEl = document.getElementById('progressFill');
+    const taskInput = document.getElementById('taskInput');
+    const addBtn = document.getElementById('addBtn');
+    const taskList = document.getElementById('taskList');
+    const totalInfo = document.getElementById('totalInfo');
+    const clearDoneBtn = document.getElementById('clearDoneBtn');
+    const colorDots = document.querySelectorAll('.color-dot');
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {
+        document.getElementById('storageWarning').hidden = false;
+      }
+    }
+
+    function updateProgress() {
+      const doneTasks = state.tasks.filter(t => t.done).length;
+      const goal = Math.max(1, parseInt(state.goal) || 1);
+      const pct = Math.min(100, Math.round((doneTasks / goal) * 100));
+
+      completedCountEl.textContent = doneTasks;
+      progressPercentEl.textContent = `${pct}%`;
+      progressFillEl.style.width = `${pct}%`;
+      totalInfo.textContent = `${state.tasks.length} tarefa(s) • ${doneTasks} concluída(s)`;
+    }
+
+    function render() {
+      titleInput.value = state.title;
+      goalInput.value = state.goal;
+
+      colorDots.forEach(dot => {
+        dot.classList.toggle('selected', dot.dataset.color === state.selectedColor);
+      });
+
+      taskList.innerHTML = '';
+      state.tasks.forEach(task => {
+        const li = document.createElement('li');
+        li.className = `task-item ${task.done ? 'done' : ''}`;
+
+li.style.borderLeftColor = task.color;
+li.innerHTML = `<div class="task-left"> <div class="checkbox" style="border-color:${task.done ? '#4ade80' : task.color}"> ${task.done ? '✓' : ''} </div> <span class="task-text">${escapeHtml(task.text)}</span> </div> <button class="delete-btn" title="Excluir">✕</button>`;
+li.querySelector('.task-left').addEventListener('click', () => {
+task.done = !task.done;
+saveState();
+render();
+});
+li.querySelector('.delete-btn').addEventListener('click', () => {
+state.tasks = state.tasks.filter(t => t.id !== task.id);
+saveState();
+render();
+});
+taskList.appendChild(li);
+});
+updateProgress();
+}
+function escapeHtml(str) {
+const div = document.createElement('div');
+div.textContent = str;
+return div.innerHTML;
+}
+function addTask() {
+const text = taskInput.value.trim();
+if (!text) return;
+state.tasks.unshift({
+id: Date.now(),
+text,
+done: false,
+color: state.selectedColor
+});
+taskInput.value = '';
+saveState();
+render();
+}
+addBtn.addEventListener('click', addTask);
+taskInput.addEventListener('keypress', e => {
+if (e.key === 'Enter') addTask();
+});
+titleInput.addEventListener('input', e => {
+state.title = e.target.value;
+saveState();
+});
+goalInput.addEventListener('input', e => {
+state.goal = Math.min(999, Math.max(1, parseInt(e.target.value) || 1));
+saveState();
+updateProgress();
+});
+colorDots.forEach(dot => {
+dot.addEventListener('click', () => {
+state.selectedColor = dot.dataset.color;
+saveState();
+render();
+});
+});
+clearDoneBtn.addEventListener('click', () => {
+state.tasks = state.tasks.filter(t => !t.done);
+saveState();
+render();
+});
+render();
+
+  </script>
+</body>
+</html>
